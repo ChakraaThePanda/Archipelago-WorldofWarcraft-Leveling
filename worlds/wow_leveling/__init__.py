@@ -1,4 +1,5 @@
 import logging
+import math
 from typing import Any
 
 from BaseClasses import ItemClassification, Region, Tutorial
@@ -173,7 +174,8 @@ class WoWLevelingWorld(World):
             cata_state_tag = "Post-Cataclysm"
 
         goal_is_gold_hunt = options.goal.value == options.goal.option_gold_hunt
-        gold_amount = options.gold_hunt_amount.value
+        # The Gold needed, plus extra_gold_percent more
+        gold_amount = math.ceil(options.gold_hunt_amount.value * (100 + options.extra_gold_percent.value) / 100)
 
         pool: list[WoWLevelingItem] = []
         class_candidates: list[str] = []
@@ -181,7 +183,7 @@ class WoWLevelingWorld(World):
         for name, data in item_table.items():
             categories = data.category
 
-            # Gold only exists for the Gold Hunt goal, trimmed to gold_hunt_amount; for the
+            # Gold only exists for the Gold Hunt goal (gold_hunt_amount plus the extra Gold); for the
             # Leveling goal none of it is placed at all.
             if name == GOLD_ITEM_NAME:
                 if goal_is_gold_hunt:
@@ -276,12 +278,23 @@ class WoWLevelingWorld(World):
         # Low max levels have few "Level NN" locations, so the progression items can
         # still overflow them (e.g. max_level 11 with Gold Hunt: 11 locations for 10 Gold,
         # a level item, and every 10-20 zone). Drop zones logic doesn't need first, then
-        # Gold as a last resort.
+        # the extra Gold, then needed Gold as a last resort.
         if len(pool) > total_locations:
             pool = self._trim_surplus_zones(pool, len(pool) - total_locations, bracket_count)
         if len(pool) > total_locations:
-            excess = len(pool) - total_locations
             gold_items = [item for item in pool if item.name == GOLD_ITEM_NAME]
+            extra_gold = gold_items[options.gold_hunt_amount.value:]
+            dropped = extra_gold[:len(pool) - total_locations]
+            for item in dropped:
+                pool.remove(item)
+                gold_items.remove(item)
+            if dropped:
+                logging.warning(
+                    f"{self.player_name}: {len(dropped)} extra Gold removed "
+                    f"so it fits in max_level {max_level}'s locations"
+                )
+        if len(pool) > total_locations:
+            excess = len(pool) - total_locations
             if excess >= len(gold_items):
                 raise Exception(f"{self.player_name}: max_level {max_level} is too low to fit this seed's items")
             for item in gold_items[:excess]:

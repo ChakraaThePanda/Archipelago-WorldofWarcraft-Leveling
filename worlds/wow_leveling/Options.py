@@ -83,6 +83,15 @@ class GoldHuntAmount(Range):
     default = 10
 
 
+class ExtraGoldPercent(Range):
+    """If your goal is Gold Hunt, adds this percentage of extra Gold to the pool, on top of the Gold you
+    need, so you don't have to find every single one."""
+    display_name = "Extra Gold (%)"
+    range_start = 0
+    range_end = 100
+    default = 20
+
+
 class IncludeDungeons(Toggle):
     """If enabled, adds the leveling dungeons as extra items. They're never required to
     progress."""
@@ -103,6 +112,7 @@ class WoWLevelingOptions(PerGameCommonOptions):
     # How you win.
     goal: Goal
     gold_hunt_amount: GoldHuntAmount
+    extra_gold_percent: ExtraGoldPercent
     # How leveling unlocks.
     max_level: MaxLevel
     level_items: LevelItems

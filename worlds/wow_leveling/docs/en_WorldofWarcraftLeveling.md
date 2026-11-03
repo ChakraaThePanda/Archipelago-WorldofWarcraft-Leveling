@@ -22,7 +22,8 @@ multiworld:
 
 Chosen with the "Selected Goal" option:
 - **Leveling**: reach your chosen "Maximum Level" (anywhere from 10 to 90).
-- **Gold Hunt**: find a set amount of "Gold" items in the pool (1-10, default 10).
+- **Gold Hunt**: find a set amount of "Gold" items in the pool (1-10, default 10). "Extra Gold"
+  adds a percentage of spare Gold on top (0-100%, default 20%), so you don't need every one.
 
 Reaching either condition is detected automatically by the companion bridge client and
 reported to the server -- nothing needs to be done manually to "declare" you've won.
