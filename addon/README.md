@@ -129,12 +129,14 @@ there as is.
 
 ## One .toc for every expansion
 
-Each folder ships a single `<AddonName>.toc`, pinned to `## Interface: 30300, 16001`
-(16001 is Forever). That one file is enough for every expansion, because nothing in the Lua
+Each folder ships a single `<AddonName>.toc`, pinned to `## Interface: 30300, 16001, 120107`
+(16001 is Forever, 120107 is retail). Keep 30300 first, for the original Wrath client. Retail
+refuses to load addons that don't list one of its own versions, so a big retail update may need
+a new number here. That one file is enough for every expansion, because nothing in the Lua
 code branches on the Interface number, client flavor or `WOW_PROJECT_ID`, only on the actual API surface (does
 this global/mixin exist right now? e.g. `C_Map ~= nil`, `BackdropTemplateMixin ~= nil`).
 The Interface field only controls whether the addon shows as "out of date" in the AddOns
-list on a client whose own build number doesn't match it; checking "Load out of date
+list on a Classic client whose own build number doesn't match it; checking "Load out of date
 AddOns" there makes it load and run normally.
 
 All the Lua in both addon folders sticks to the conservative subset listed in

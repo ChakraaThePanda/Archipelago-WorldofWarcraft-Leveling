@@ -3,9 +3,10 @@
 -- on API surface.
 --
 -- The addon is made for World of Warcraft Classic, from Classic Era through Mists of
--- Pandaria Classic, and for Forever. It isn't made for retail, but may run there. The same files load on every one of
--- them, so nothing here branches on WOW_PROJECT_ID or client flavor; every check below
--- reads the actual API surface instead (does this global/mixin exist right now?).
+-- Pandaria Classic, and for Forever. It isn't made for retail, but may run there. The same
+-- files load on every one of them, so nothing here branches on WOW_PROJECT_ID or client
+-- flavor; every check below reads the actual API surface instead (does this global/mixin
+-- exist right now?).
 --
 -- Lua style: every file in this addon sticks to a conservative subset of Lua, so none
 -- of them may use:
