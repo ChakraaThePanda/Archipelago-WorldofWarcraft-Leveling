@@ -3,8 +3,8 @@
 ## Required Software
 
 - [Archipelago](https://github.com/ArchipelagoMW/Archipelago/releases)
-- World of Warcraft Classic, from Classic Era through Mists of Pandaria Classic. Retail also
-  works.
+- World of Warcraft Classic, from Classic Era through Mists of Pandaria Classic, or World of
+  Warcraft: Forever. Retail also works.
 - From the [latest release](https://github.com/ChakraaThePanda/Archipelago-WorldofWarcraft-Leveling/releases/latest):
   `wow_leveling.apworld`, `addons.zip` and the YAML template
 
@@ -27,6 +27,17 @@
 8. Run `/wow` in the client to see your characters, then pick the one for this slot with
    e.g. `/wow 1`. This is required even if you only have one, and it's remembered per slot.
 9. In game, click **Sync Now** once so the addon picks up your new slot.
+
+## World of Warcraft: Forever
+
+- In your YAML, set `pre_or_post_cataclysm: forever` and `max_level` to 60 or lower.
+- The addons go in `World of Warcraft/_forever_/Interface/AddOns`.
+- If you have more than one version of WoW installed, use `/wowdir` in the client to check it
+  picked the `_forever_` folder.
+- Riverglades, Shen'dralas and Mount Hyjal each have an unlock item. Zephras Isle is a
+  starting zone, so like the others it has no item and is always open.
+- Include Achievements works, minus "Fully Explore a Zone": Forever has the Statistics tab
+  but no achievements.
 
 ## Playing
 

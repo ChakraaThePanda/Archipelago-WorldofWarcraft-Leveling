@@ -34,14 +34,14 @@ reported to the server -- nothing needs to be done manually to "declare" you've 
   that level. There is no separate location for
   the goal itself -- reaching it is detected from your level/gold state directly (see
   above) and reported to the server without needing a location check.
-- If "Include Achievements" is on (**Wrath of the Lich King or newer only**): extra checks
+- If "Include Achievements" is on (**Wrath of the Lich King or newer, or Forever**): extra checks
   from your character's Statistics tab. They get a bit harder as you level, up to level 60,
   and you only get the ones that fit your "Maximum Level". They're sent the next time you
   click Sync.
 - The item pool is built from: Gold (Gold Hunt only), level-cap items (Sequential or
   Progressive, matching your "Level Items" choice), one unlock item per leveling zone
   (only zones that start at or below your "Maximum Level", for your faction and your
-  Pre/Post-Cataclysm choice), a class and
+  Pre-Cataclysm/Post-Cataclysm/Forever choice), a class and
   a faction filler item per class/faction (removed from the pool if "Randomize Class" is on
   or always for your own faction, and precollected instead), and -- if "Include Dungeons" is
   on -- one filler item per leveling dungeon.

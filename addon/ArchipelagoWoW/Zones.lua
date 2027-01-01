@@ -72,6 +72,11 @@ Zones.ZONE_TO_CATEGORY = {
     ["Blasted Lands (54-60)"] = "Eastern Kingdoms",
     ["Blasted Lands (45-55)"] = "Eastern Kingdoms",
 
+    -- World of Warcraft: Forever only
+    ["Riverglades (35-45)"] = "Eastern Kingdoms",
+    ["Shen'dralas (35-45)"] = "Kalimdor",
+    ["Mount Hyjal (55-60)"] = "Kalimdor",
+
     -- Kalimdor
     ["Bloodmyst Isle (10-20)"] = "Kalimdor",
     ["Darkshore (10-20)"] = "Kalimdor",

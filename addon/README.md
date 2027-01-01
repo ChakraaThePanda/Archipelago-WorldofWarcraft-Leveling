@@ -123,13 +123,13 @@ freshly created frame is shown by default, so their own `frame:Hide()` call fire
 
 ## Supported scope
 
-Made for World of Warcraft Classic, from Classic Era through Mists of Pandaria Classic. It
-also runs on retail.
+Made for World of Warcraft Classic, from Classic Era through Mists of Pandaria Classic, and
+for World of Warcraft: Forever. It also runs on retail.
 
 ## One .toc for every expansion
 
-Each folder ships a single `<AddonName>.toc`, pinned to `## Interface: 30300`. That one
-file is enough for every expansion, because nothing in the Lua code branches on the
+Each folder ships a single `<AddonName>.toc`, pinned to `## Interface: 30300, 16001`
+(16001 is Forever). That one file is enough for every expansion, because nothing in the Lua code branches on the
 Interface number, client flavor or `WOW_PROJECT_ID`, only on the actual API surface (does
 this global/mixin exist right now? e.g. `C_Map ~= nil`, `BackdropTemplateMixin ~= nil`).
 The Interface field only controls whether the addon shows as "out of date" in the AddOns

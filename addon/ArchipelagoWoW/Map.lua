@@ -63,6 +63,12 @@ local HIGHLIGHT_LAYERS = {
 
 APWLockedZoneHighlightPinMixin = CreateFromMixins(MapCanvasPinMixin)
 
+-- On the modern client (retail and Forever) the map calls these on every pin it acquires,
+-- and both are protected in combat, so opening the map mid-fight would raise a blocked
+-- action error. These pins never take the mouse, so there is nothing for either to do.
+APWLockedZoneHighlightPinMixin.SetPassThroughButtons = function() end
+APWLockedZoneHighlightPinMixin.SetPropagateMouseClicks = function() end
+
 function APWLockedZoneHighlightPinMixin:OnLoad()
     self:UseFrameLevelType("PIN_FRAME_LEVEL_MAP_HIGHLIGHT")
 end
