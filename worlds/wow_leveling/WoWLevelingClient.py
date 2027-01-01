@@ -375,7 +375,7 @@ def _resolve_wtf_containing_dir(path: typing.Optional[str]) -> typing.Optional[s
     instead. None if neither.
 
     A Battle.net install keeps each game version in its own subfolder (`_classic_era_`,
-    `_anniversary_`, `_classic_`, ...), so picking the install's root folder finds the
+    `_anniversary_`, `_classic_`, `_forever_`, ...), so picking the install's root folder finds the
     client there. If more than one subfolder has a WTF folder, whichever `os.listdir`
     happens to return first wins; /wowdir with the exact subfolder picks another."""
     if not path:
@@ -446,7 +446,7 @@ def _resolve_wow_install_dir() -> str:
     logger.info(
         "[WoW Leveling] Couldn't auto-detect your WoW install, so opening a folder picker "
         "(pick the WoW folder that directly contains WTF/Interface/Data, e.g. "
-        "'...\\World of Warcraft\\_classic_era_', or the World of Warcraft folder above it)."
+        "'...\\World of Warcraft\\_classic_era_' or '..._forever_', or the World of Warcraft folder above it)."
     )
     try:
         picked = Utils.open_directory("Select your World of Warcraft install folder")

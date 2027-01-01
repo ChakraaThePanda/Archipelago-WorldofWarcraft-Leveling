@@ -8,6 +8,11 @@ Reach your chosen maximum level or find all the Gold items (McGuffin).
 * Follow the [setup guide](worlds/wow_leveling/docs/setup_en.md) (apworld install, WoW
   addon install, connecting to a room)
 
+## World of Warcraft: Forever
+
+World of Warcraft: Forever is supported. Set `pre_or_post_cataclysm: forever` in your YAML,
+and see the Forever section of the setup guide.
+
 ---
 
 ### Questions or feedback?

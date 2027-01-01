@@ -1,4 +1,4 @@
-## Interface: 30300
+## Interface: 30300, 16001
 ## Title: Archipelago WoW
 ## Notes: Archipelago multiworld randomizer client addon. Reports level-up checks and displays received items via the ArchipelagoWoW_Bridge companion addon and an external bridge program.
 ## Author: WoW Leveling Archipelago Project

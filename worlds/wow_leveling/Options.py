@@ -6,6 +6,9 @@ from Options import Choice, PerGameCommonOptions, Range, Toggle
 # world has already been reshaped, so pre_or_post_cataclysm is forced to Post-Cataclysm.
 POST_CATACLYSM_FORCED_ABOVE_LEVEL = 80
 
+# World of Warcraft: Forever's level cap. max_level is lowered to this for Forever seeds.
+FOREVER_MAX_LEVEL = 60
+
 
 class Goal(Choice):
     """Choose how you win.
@@ -20,7 +23,7 @@ class Goal(Choice):
 class MaxLevel(Range):
     """The level you want to reach. Every level up to this one is a check, and only zones
     and dungeons that start at or below this level are included.
-    Expansion level caps: Vanilla 60, The Burning Crusade 70, Wrath of the Lich King 80,
+    Expansion level caps: Vanilla and Forever 60, The Burning Crusade 70, Wrath of the Lich King 80,
     Cataclysm 85, Mists of Pandaria 90."""
     display_name = "Maximum Level"
     range_start = 10
@@ -68,10 +71,14 @@ class PreOrPostCataclysm(Choice):
     """Cataclysm changed many old zones, including their level ranges. For example,
     Feralas is level 40-50 before Cataclysm and 35-40 after. Pick the version that matches
     your game: Pre-Cataclysm for Vanilla up to Wrath of the Lich King, Post-Cataclysm for
-    Cataclysm and newer. Always Post-Cataclysm if your max level is above 80."""
-    display_name = "Pre or Post Cataclysm"
+    Cataclysm and newer. Always Post-Cataclysm if your max level is above 80.
+    Pick Forever for World of Warcraft: Forever: it uses the original zones plus
+    Riverglades, Shen'dralas and Mount Hyjal, Forever's own dungeons, and a maximum level
+    of 60 (a higher 'max_level' is lowered to 60)."""
+    display_name = "Pre or Post Cataclysm, or Forever"
     option_pre_cataclysm = 0
     option_post_cataclysm = 1
+    option_forever = 2
     default = 0
 
 
@@ -100,7 +107,7 @@ class IncludeDungeons(Toggle):
 
 
 class IncludeAchievements(Toggle):
-    """Only works on Wrath of the Lich King or newer.
+    """Only works on Wrath of the Lich King or newer, and on Forever.
     Adds extra checks from your character's Statistics tab. They get a bit harder as
     you level, up to level 60."""
     display_name = "Include Achievements"
