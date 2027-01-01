@@ -112,7 +112,7 @@ _RAW_LOCATIONS: list[dict] = [
 ]
 
 
-# Statistics-tab milestones (include_achievements). Wrath of the Lich King or newer only:
+# Statistics-tab milestones (include_achievements). Not on Vanilla or The Burning Crusade:
 # the addon reads them with GetStatistic(stat_id), which only clients with achievements have. stat_ids are
 # Achievement.dbc ids of statistics, as listed in the in-game Statistics tab.
 STAT_CREATURES_KILLED = 107  # every creature type except critters

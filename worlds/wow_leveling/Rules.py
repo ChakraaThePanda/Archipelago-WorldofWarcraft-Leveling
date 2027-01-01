@@ -7,7 +7,7 @@ from .Items import GOLD_ITEM_NAME, PROGRESSIVE_LEVELS_ITEM_NAME, item_table
 # category name (e.g. "Zones 10-20") -> every item name tagged with it. Built off the full
 # item table regardless of what a given seed's option choices actually pooled -- an item
 # that was filtered out of this seed's pool simply can never be "had", so including it here
-# is harmless and keeps this independent of the faction/max_level/cataclysm filtering that
+# is harmless and keeps this independent of the faction/max_level/game version filtering that
 # happens in __init__.py's create_items.
 ZONE_ITEMS_BY_CATEGORY: dict[str, list[str]] = {}
 for _name, _data in item_table.items():

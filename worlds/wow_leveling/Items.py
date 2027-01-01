@@ -29,10 +29,10 @@ _RAW_ITEMS: list[dict] = [
     {'count': 1, 'name': 'Maximum Level 85', 'category': ['Maximum Levels', 'Sequential Levels', 'Cataclysm'], 'progression': True},
     {'count': 1, 'name': 'Maximum Level 90', 'category': ['Maximum Levels', 'Sequential Levels', 'Mists of Pandaria'], 'progression': True},
     {'count': 9, 'name': 'Progressive Levels', 'category': ['Maximum Levels', 'Progressive Levels'], 'progression': True},
-    {'count': 1, 'name': 'Ghostlands (10-20)', 'category': ['Zones', 'Zones 10-20', 'Horde', 'Vanilla'], 'progression': True},
+    {'count': 1, 'name': 'Ghostlands (10-20)', 'category': ['Zones', 'Zones 10-20', 'Horde', 'The Burning Crusade'], 'progression': True},
     {'count': 1, 'name': 'Westfall (10-15)', 'category': ['Zones', 'Zones 10-20', 'Alliance', 'Vanilla', 'Post-Cataclysm'], 'progression': True},
     {'count': 1, 'name': 'Westfall (10-20)', 'category': ['Zones', 'Zones 10-20', 'Alliance', 'Vanilla', 'Pre-Cataclysm', 'Forever'], 'progression': True},
-    {'count': 1, 'name': 'Bloodmyst Isle (10-20)', 'category': ['Zones', 'Zones 10-20', 'Alliance', 'Vanilla'], 'progression': True},
+    {'count': 1, 'name': 'Bloodmyst Isle (10-20)', 'category': ['Zones', 'Zones 10-20', 'Alliance', 'The Burning Crusade'], 'progression': True},
     {'count': 1, 'name': 'Darkshore (10-20)', 'category': ['Zones', 'Zones 10-20', 'Alliance', 'Vanilla', 'Forever'], 'progression': True},
     {'count': 1, 'name': 'Loch Modan (10-20)', 'category': ['Zones', 'Zones 10-20', 'Alliance', 'Vanilla', 'Forever'], 'progression': True},
     {'count': 1, 'name': 'Azshara (45-55)', 'category': ['Zones', 'Zones 50-60', 'Horde', 'Vanilla', 'Pre-Cataclysm', 'Forever'], 'progression': True},
@@ -123,7 +123,7 @@ _RAW_ITEMS: list[dict] = [
     {'count': 1, 'name': 'Hunter', 'category': ['Class'], 'filler': True},
     {'count': 1, 'name': 'Shaman', 'category': ['Class'], 'filler': True},
     {'count': 1, 'name': 'Druid', 'category': ['Class'], 'filler': True},
-    {'count': 1, 'name': 'Monk', 'category': ['Class', 'Post-Cataclysm'], 'filler': True},
+    {'count': 1, 'name': 'Monk', 'category': ['Class', 'Mists of Pandaria'], 'filler': True},
     {'count': 1, 'name': 'Rogue', 'category': ['Class'], 'filler': True},
     {'count': 1, 'name': 'Mage', 'category': ['Class'], 'filler': True},
     {'count': 1, 'name': 'Priest', 'category': ['Class'], 'filler': True},
@@ -305,6 +305,10 @@ def starting_level(name: str) -> Optional[int]:
     match = _LEVEL_RANGE_PATTERN.search(name)
     return int(match.group(1)) if match else None
 
+
+# The classes only one faction can play in Vanilla, by faction item name. Every later version
+# and Forever opened them to both.
+VANILLA_FACTION_CLASSES: dict[str, str] = {"Paladin": ALLIANCE_ITEM_NAME, "Shaman": HORDE_ITEM_NAME}
 
 CLASS_ITEM_NAMES: list[str] = [name for name, data in item_table.items() if "Class" in data.category]
 

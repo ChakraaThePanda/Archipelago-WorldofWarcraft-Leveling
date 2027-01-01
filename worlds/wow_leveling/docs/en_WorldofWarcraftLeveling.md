@@ -21,7 +21,7 @@ multiworld:
 ## What is the goal?
 
 Chosen with the "Selected Goal" option:
-- **Leveling**: reach your chosen "Maximum Level" (anywhere from 10 to 90).
+- **Leveling**: reach your chosen "Maximum Level" (anywhere from 10 up to your game version's level cap).
 - **Gold Hunt**: find a set amount of "Gold" items in the pool (1-10, default 10). "Extra Gold"
   adds a percentage of spare Gold on top (0-100%, default 20%), so you don't need every one.
 
@@ -34,14 +34,14 @@ reported to the server -- nothing needs to be done manually to "declare" you've 
   that level. There is no separate location for
   the goal itself -- reaching it is detected from your level/gold state directly (see
   above) and reported to the server without needing a location check.
-- If "Include Achievements" is on (**Wrath of the Lich King or newer, or Forever**): extra checks
+- If "Include Achievements" is on (**not available on Vanilla or The Burning Crusade**): extra checks
   from your character's Statistics tab. They get a bit harder as you level, up to level 60,
   and you only get the ones that fit your "Maximum Level". They're sent the next time you
   click Sync.
 - The item pool is built from: Gold (Gold Hunt only), level-cap items (Sequential or
   Progressive, matching your "Level Items" choice), one unlock item per leveling zone
   (only zones that start at or below your "Maximum Level", for your faction and your
-  Pre-Cataclysm/Post-Cataclysm/Forever choice), a class and
+  "Game Version"), a class and
   a faction filler item per class/faction (removed from the pool if "Randomize Class" is on
   or always for your own faction, and precollected instead), and -- if "Include Dungeons" is
   on -- one filler item per leveling dungeon.

@@ -6,9 +6,8 @@
 -- A string stat names a value computed here instead (see COMPUTED_STATS).
 --
 -- GetStatistic and the CRITERIA_UPDATE event only exist on clients with achievements
--- (Wrath of the Lich King or newer). On Classic Era and Burning Crusade Classic this whole
--- file does nothing, which is why include_achievements' option text says it needs Wrath
--- of the Lich King or newer.
+-- (Wrath of the Lich King or newer, and Forever). On Classic Era and Burning Crusade Classic
+-- this whole file does nothing, which is why include_achievements is turned off for them.
 
 local APW = ArchipelagoWoW
 
@@ -50,6 +49,15 @@ local EXPLORATION_CATEGORY = 97
 -- achievements in the same categories, in any client language.
 local CRITERIA_TYPE_EXPLORE_AREA = 43
 
+-- The original zones' exploration achievements, plus Forever's new ones. Used when the
+-- search below finds nothing: Forever has no "Exploration" category, its zones are listed
+-- under "Adventure" instead (confirmed live on 1.60.1).
+local KNOWN_ZONE_EXPLORATION_IDS = {
+    627, 728, 736, 750, 760, 761, 765, 766, 768, 769, 770, 771, 772, 773, 774, 775, 776, 777,
+    778, 779, 780, 781, 782, 802, 841, 842, 844, 845, 846, 847, 848, 849, 850, 851, 852, 853,
+    854, 855, 856, 857, 62354, 62356, 63684,
+}
+
 -- Every zone exploration achievement id. Found once: the list never changes in a session
 -- (an empty result isn't kept, in case it was asked for before the client was ready).
 local zoneExplorationIds
@@ -68,6 +76,13 @@ local function findZoneExplorationIds()
             local id = GetAchievementInfo(category, index)
             if id and GetAchievementNumCriteria(id) > 0
                 and select(2, GetAchievementCriteriaInfo(id, 1)) == CRITERIA_TYPE_EXPLORE_AREA then
+                table.insert(ids, id)
+            end
+        end
+    end
+    if table.getn(ids) == 0 then
+        for _, id in ipairs(KNOWN_ZONE_EXPLORATION_IDS) do
+            if GetAchievementInfo(id) then
                 table.insert(ids, id)
             end
         end

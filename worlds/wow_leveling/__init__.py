@@ -15,6 +15,7 @@ from .Items import (
     HORDE_ITEM_NAME,
     PROGRESSIVE_LEVELS_ITEM_NAME,
     SEQUENTIAL_LEVEL_ITEMS,
+    VANILLA_FACTION_CLASSES,
     VICTORY_ITEM_NAME,
     WoWLevelingItem,
     item_name_groups,
@@ -22,12 +23,11 @@ from .Items import (
     starting_level,
 )
 from .Locations import (
-    STAT_ZONES_EXPLORED,
     VICTORY_EVENT_LOCATION_NAME,
     WoWLevelingLocation,
     location_table,
 )
-from .Options import FOREVER_MAX_LEVEL, POST_CATACLYSM_FORCED_ABOVE_LEVEL, WoWLevelingOptions
+from .Options import ALL_EXPANSIONS, GAME_VERSIONS, GameVersionData, WoWLevelingOptions
 from .Regions import BRACKET_MAX_LEVEL, GOLD_HUNT_REGION, LEVEL_BRACKETS, LEVELING_REGION
 from .Rules import BRACKET_REQUIREMENTS, make_bracket_rule, make_gold_hunt_rule, make_leveling_rule
 
@@ -67,17 +67,21 @@ def _required_zone_categories(bracket_count: int) -> set[str]:
     return {BRACKET_REQUIREMENTS[bracket][2] for bracket in LEVEL_BRACKETS[1:bracket_count]}
 
 
-def _exists_in_version(categories: tuple[str, ...], version_tag: str) -> bool:
-    """Whether a zone or dungeon exists in the chosen version of the world. Forever is
-    opt-in (only what's tagged "Forever"), since it has neither the Burning Crusade starting
-    zones nor the modern dungeon level ranges; the other two take everything that isn't
-    tagged for a different version."""
-    if version_tag == "Forever":
+def _in_expansions(categories: tuple[str, ...], version: GameVersionData) -> bool:
+    """Whether an item's expansion tag, if it has one, is part of the chosen game version."""
+    return ALL_EXPANSIONS.intersection(categories) <= version.expansions
+
+
+def _exists_in_version(categories: tuple[str, ...], version: GameVersionData) -> bool:
+    """Whether a zone or dungeon exists in the chosen game version. Forever only has what's
+    tagged "Forever", since its dungeons have their own level ranges. The others have
+    everything from their expansions, in the matching state of the old world."""
+    if version.world == "Forever":
         return "Forever" in categories
-    if "Forever Only" in categories:
+    if "Forever Only" in categories or not _in_expansions(categories, version):
         return False
     if "Pre-Cataclysm" in categories or "Post-Cataclysm" in categories:
-        return version_tag in categories
+        return version.world in categories
     return True
 
 
@@ -112,15 +116,19 @@ class WoWLevelingWorld(World):
 
     def generate_early(self) -> None:
         options = self.options
-        if (
-            options.pre_or_post_cataclysm.value == options.pre_or_post_cataclysm.option_forever
-            and options.max_level.value > FOREVER_MAX_LEVEL
-        ):
+        version = GAME_VERSIONS[options.game_version.value]
+        if options.max_level.value > version.level_cap:
             logging.warning(
                 f"{self.player_name}: lowered max_level from {options.max_level.value} to "
-                f"{FOREVER_MAX_LEVEL}, the level cap of World of Warcraft: Forever"
+                f"{version.level_cap}, the level cap of {options.game_version.current_option_name}"
             )
-            options.max_level.value = FOREVER_MAX_LEVEL
+            options.max_level.value = version.level_cap
+        if options.include_achievements.value and not version.has_achievements:
+            logging.warning(
+                f"{self.player_name}: turned off include_achievements, since "
+                f"{options.game_version.current_option_name} doesn't have them"
+            )
+            options.include_achievements.value = 0
 
     def create_item(self, name: str) -> WoWLevelingItem:
         data = item_table[name]
@@ -163,18 +171,11 @@ class WoWLevelingWorld(World):
         # Level-up locations, trimmed to max_level, plus (with include_achievements) the
         # Statistics milestones whose bracket this seed reaches.
         include_achievements = bool(self.options.include_achievements.value)
-        is_forever = (
-            self.options.pre_or_post_cataclysm.value == self.options.pre_or_post_cataclysm.option_forever
-        )
         for name, data in location_table.items():
             if data.stat_id is None:
                 if int(name.split(" ")[1]) > max_level:
                     continue
             elif not include_achievements or data.region not in regions:
-                continue
-            # Forever has the Statistics tab but no achievements, so the one milestone counted
-            # from exploration achievements could never be sent there.
-            if is_forever and data.stat_id == STAT_ZONES_EXPLORED:
                 continue
             region = regions[data.region]
             region.locations.append(WoWLevelingLocation(player, name, data.id, region))
@@ -199,13 +200,11 @@ class WoWLevelingWorld(World):
         allowed_level_items = SEQUENTIAL_LEVEL_ITEMS[: bracket_count - 1]
         required_zone_categories = _required_zone_categories(bracket_count)
 
-        cata_state_tag = {
-            options.pre_or_post_cataclysm.option_pre_cataclysm: "Pre-Cataclysm",
-            options.pre_or_post_cataclysm.option_post_cataclysm: "Post-Cataclysm",
-            options.pre_or_post_cataclysm.option_forever: "Forever",
-        }[options.pre_or_post_cataclysm.value]
-        if max_level > POST_CATACLYSM_FORCED_ABOVE_LEVEL:  # Cataclysm/MoP always assume a changed world
-            cata_state_tag = "Post-Cataclysm"
+        version = GAME_VERSIONS[options.game_version.value]
+
+        faction_name = (
+            ALLIANCE_ITEM_NAME if options.faction.value == options.faction.option_alliance else HORDE_ITEM_NAME
+        )
 
         goal_is_gold_hunt = options.goal.value == options.goal.option_gold_hunt
         # The Gold needed, plus extra_gold_percent more
@@ -225,11 +224,16 @@ class WoWLevelingWorld(World):
                 continue
 
             # Class items never go in the pool. If randomize_class is on, exactly one
-            # eligible class (respecting Monk's Post-Cataclysm-only restriction) is
+            # eligible class (one that exists in the chosen game version) is
             # precollected once the whole table has been scanned, below.
             if "Class" in categories:
                 if options.randomize_class.value:
-                    if "Post-Cataclysm" in categories and cata_state_tag != "Post-Cataclysm":
+                    if not _in_expansions(categories, version):
+                        continue
+                    if (
+                        options.game_version.value == options.game_version.option_vanilla
+                        and VANILLA_FACTION_CLASSES.get(name, faction_name) != faction_name
+                    ):
                         continue
                     class_candidates.append(name)
                 continue
@@ -259,14 +263,13 @@ class WoWLevelingWorld(World):
                     continue
 
             # Zones and Dungeons are both restricted to the ones starting at or below
-            # max_level, and to the ones that exist in the chosen version of the world
-            # (Pre-Cataclysm, Post-Cataclysm or Forever).
+            # max_level, and to the ones that exist in the chosen game version.
             if "Zones" in categories or "Dungeons" in categories:
                 if starting_level(name) > max_level:
                     continue
                 if "Zones" in categories and not required_zone_categories.intersection(categories):
                     continue
-                if not _exists_in_version(categories, cata_state_tag):
+                if not _exists_in_version(categories, version):
                     continue
                 # And to the chosen faction, for the zones/dungeons that are faction-locked
                 # in-game -- otherwise bracket_reachable() (Rules.py) could be satisfied by
@@ -274,7 +277,7 @@ class WoWLevelingWorld(World):
                 # for *any* N unique zone items in the bracket's category, not that they're
                 # actually enterable by this faction. Every bracket retains at least 2
                 # same-faction-or-neutral zone items after this filter (verified across all
-                # max_level/cataclysm-state/faction combinations), comfortably above the
+                # max_level/game version/faction combinations), comfortably above the
                 # max zones_needed of 2 (Easier Transitions).
                 if "Alliance" in categories and options.faction.value != options.faction.option_alliance:
                     continue

@@ -29,7 +29,7 @@ external bridge program never touches this file. It holds:
 - `session` -- display-only mirror of bridge-reported info (e.g. seed name).
 - `pendingChecks` -- levels detected in-game but not yet confirmed sent.
 - `pendingStatChecks`: Statistics checks you've reached that haven't been sent yet. They
-  only exist with "Include Achievements" on, in Wrath of the Lich King or newer.
+  only exist with "Include Achievements" on, in game versions that have achievements.
 - `log` -- a capped (200-entry) activity log.
 
 There is no `settings` table and no settings frame at all -- nothing here
@@ -124,13 +124,14 @@ freshly created frame is shown by default, so their own `frame:Hide()` call fire
 ## Supported scope
 
 Made for World of Warcraft Classic, from Classic Era through Mists of Pandaria Classic, and
-for World of Warcraft: Forever. It also runs on retail.
+for World of Warcraft: Forever. It might run on retail, but it wasn't made for it, so use it
+there as is.
 
 ## One .toc for every expansion
 
 Each folder ships a single `<AddonName>.toc`, pinned to `## Interface: 30300, 16001`
-(16001 is Forever). That one file is enough for every expansion, because nothing in the Lua code branches on the
-Interface number, client flavor or `WOW_PROJECT_ID`, only on the actual API surface (does
+(16001 is Forever). That one file is enough for every expansion, because nothing in the Lua
+code branches on the Interface number, client flavor or `WOW_PROJECT_ID`, only on the actual API surface (does
 this global/mixin exist right now? e.g. `C_Map ~= nil`, `BackdropTemplateMixin ~= nil`).
 The Interface field only controls whether the addon shows as "out of date" in the AddOns
 list on a client whose own build number doesn't match it; checking "Load out of date

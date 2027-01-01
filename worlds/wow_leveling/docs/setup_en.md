@@ -4,7 +4,7 @@
 
 - [Archipelago](https://github.com/ArchipelagoMW/Archipelago/releases)
 - World of Warcraft Classic, from Classic Era through Mists of Pandaria Classic, or World of
-  Warcraft: Forever. Retail also works.
+  Warcraft: Forever. Retail might work, but the addon wasn't made for it, so use it as is.
 - From the [latest release](https://github.com/ChakraaThePanda/Archipelago-WorldofWarcraft-Leveling/releases/latest):
   `wow_leveling.apworld`, `addons.zip` and the YAML template
 
@@ -13,9 +13,8 @@
 1. Place `wow_leveling.apworld` in your Archipelago install's `custom_worlds` folder. Every
    player with a WoW Leveling slot needs to do this on their own machine, even if someone
    else is generating/hosting the room.
-2. Add a WoW Leveling entry to your player YAML using the template. Don't set `max_level`
-   higher than your game version goes (60 for Vanilla, 70 for TBC, 80 for Wrath, 85 for
-   Cataclysm, 90 for Mists of Pandaria).
+2. Add a WoW Leveling entry to your player YAML using the template. Set `game_version` to the
+   game you're playing, and `max_level` to the level you want to stop at.
 3. Generate or join a multiworld using your YAML.
 4. Unzip `addons.zip` into your WoW `Interface/AddOns` folder. You should end up with both
    `ArchipelagoWoW` and `ArchipelagoWoW_Bridge` there.
@@ -30,14 +29,12 @@
 
 ## World of Warcraft: Forever
 
-- In your YAML, set `pre_or_post_cataclysm: forever` and `max_level` to 60 or lower.
+- In your YAML, set `game_version: forever`.
 - The addons go in `World of Warcraft/_forever_/Interface/AddOns`.
 - If you have more than one version of WoW installed, use `/wowdir` in the client to check it
   picked the `_forever_` folder.
-- Riverglades, Shen'dralas and Mount Hyjal each have an unlock item. Zephras Isle is a
-  starting zone, so like the others it has no item and is always open.
-- Include Achievements works, minus "Fully Explore a Zone": Forever has the Statistics tab
-  but no achievements.
+- Forever's new leveling zones each have an unlock item. Starting zones don't, and are always
+  open.
 
 ## Playing
 
