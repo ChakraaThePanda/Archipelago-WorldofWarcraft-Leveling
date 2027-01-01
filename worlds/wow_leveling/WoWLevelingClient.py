@@ -733,6 +733,12 @@ class WoWLevelingContext(SuperContext):
         # Used to skip redundant bridge-file writes -- see MIN_BRIDGE_WRITE_INTERVAL_SECONDS.
         self._last_bridge_fingerprint: typing.Optional[tuple] = None
         self._last_bridge_write_time: float = 0.0
+        # The bridge file's mtime right after our own last write, to notice the game
+        # overwriting it -- see _bridge_file_was_replaced.
+        self._last_bridge_file_mtime: typing.Optional[float] = None
+        # Whether the last bridge write failed: it's retried every poll tick (the game may
+        # only have the file locked for a moment), but the warning is logged once.
+        self._bridge_write_failing: bool = False
 
         # Level numbers most recently read from the addon's pendingChecks -- cached here
         # (rather than only acted on inside _handle_addon_file_change) so a poll tick that
@@ -1043,8 +1049,13 @@ def _write_bridge_file(ctx: WoWLevelingContext, addon_path: str) -> None:
         with open(tmp_path, "w", encoding="utf-8", newline="\n") as f:
             f.write(text)
         os.replace(tmp_path, bridge_path)  # atomic on Windows for same-volume renames
+        ctx._last_bridge_file_mtime = os.path.getmtime(bridge_path)
+        ctx._bridge_write_failing = False
     except OSError as e:
-        logger.warning(f"[WoW Leveling] Couldn't write {bridge_path}: {e}")
+        ctx._last_bridge_file_mtime = None
+        if not ctx._bridge_write_failing:
+            ctx._bridge_write_failing = True
+            logger.warning(f"[WoW Leveling] Couldn't write {bridge_path}, will keep retrying: {e}")
         try:
             os.remove(tmp_path)
         except OSError:
@@ -1075,16 +1086,34 @@ def _bridge_db_fingerprint(ctx: WoWLevelingContext) -> tuple:
     )
 
 
+def _bridge_file_was_replaced(ctx: WoWLevelingContext, addon_path: str) -> bool:
+    """Whether the bridge file on disk is no longer the one we last wrote. On every
+    ReloadUI/logout the game saves all addons' SavedVariables, including its own in-memory
+    copy of ArchipelagoWoW_BridgeDB from the previous load. That puts older data over
+    anything written here since, and the reload then reads the file straight back. Our
+    fingerprint can't see that (nothing changed on our side), so the file has to be
+    rewritten as soon as it happens, while the game is still on its loading screen."""
+    try:
+        return os.path.getmtime(_bridge_sv_path_for(addon_path)) != ctx._last_bridge_file_mtime
+    except OSError:
+        return True
+
+
 def _maybe_write_bridge_file(ctx: WoWLevelingContext, addon_path: str) -> None:
     """Writes the bridge file only when its content actually changed since the last
-    write, or MIN_BRIDGE_WRITE_INTERVAL_SECONDS has passed regardless (so lastSyncEpoch
+    write, the game overwrote it (see _bridge_file_was_replaced), or
+    MIN_BRIDGE_WRITE_INTERVAL_SECONDS has passed regardless (so lastSyncEpoch
     doesn't go stale during an idle period) -- rather than unconditionally on every single
     poll tick, which was pure disk-write overhead for no benefit (see
     MIN_BRIDGE_WRITE_INTERVAL_SECONDS -- this is unrelated to the client-close hang, which
     was a missing timeout on shutdown itself; see SHUTDOWN_TIMEOUT_SECONDS)."""
     fingerprint = _bridge_db_fingerprint(ctx)
     now = time.time()
-    if fingerprint == ctx._last_bridge_fingerprint and (now - ctx._last_bridge_write_time) < MIN_BRIDGE_WRITE_INTERVAL_SECONDS:
+    if (
+        fingerprint == ctx._last_bridge_fingerprint
+        and (now - ctx._last_bridge_write_time) < MIN_BRIDGE_WRITE_INTERVAL_SECONDS
+        and not _bridge_file_was_replaced(ctx, addon_path)
+    ):
         return
     ctx._last_bridge_fingerprint = fingerprint
     ctx._last_bridge_write_time = now
