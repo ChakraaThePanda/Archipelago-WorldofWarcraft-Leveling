@@ -128,10 +128,9 @@ POLL_INTERVAL_SECONDS = 0.5
 # during an idle period. Deliberately much longer than POLL_INTERVAL_SECONDS: writing this
 # file on literally every poll tick was pure overhead for no observable benefit, since
 # nothing reads it that often. NOTE: this is *not* what caused the client-close hang once
-# attributed to it (see SHUTDOWN_TIMEOUT_SECONDS for the actual fix) -- WoW's own
-# SavedVariables flush writes ArchipelagoWoW.lua, a different file the bridge only ever
-# reads, never ArchipelagoWoW_Bridge.lua, so the two processes were never actually
-# contending for the same file in the first place.
+# attributed to it (see SHUTDOWN_TIMEOUT_SECONDS for the actual fix). The game does write
+# this file too, at every ReloadUI/logout; that's handled separately, without waiting for
+# this interval (see _bridge_file_was_replaced).
 MIN_BRIDGE_WRITE_INTERVAL_SECONDS = 5.0
 # Absolute deadline for the entire close sequence in main() -- past this, the process is
 # force-killed outright via the watchdog thread armed there, rather than kept waiting on
