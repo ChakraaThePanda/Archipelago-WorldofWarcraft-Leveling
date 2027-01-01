@@ -75,10 +75,14 @@ def _in_expansions(categories: tuple[str, ...], version: GameVersionData) -> boo
 def _exists_in_version(categories: tuple[str, ...], version: GameVersionData) -> bool:
     """Whether a zone or dungeon exists in the chosen game version. Forever only has what's
     tagged "Forever", since its dungeons have their own level ranges. The others have
-    everything from their expansions, in the matching state of the old world."""
+    everything from their expansions, in the matching state of the old world, except what's
+    limited to certain versions by "Only" tags."""
     if version.world == "Forever":
         return "Forever" in categories
-    if "Forever Only" in categories or not _in_expansions(categories, version):
+    only_in = [category for category in categories if category.endswith(" Only")]
+    if only_in:
+        return f"{version.name} Only" in only_in
+    if not _in_expansions(categories, version):
         return False
     if "Pre-Cataclysm" in categories or "Post-Cataclysm" in categories:
         return version.world in categories
@@ -223,6 +227,10 @@ class WoWLevelingWorld(World):
                     pool.extend(self.create_item(name) for _ in range(gold_amount))
                 continue
 
+            # Only added at the end, to fill whatever locations are left.
+            if name == FILLER_ITEM_NAME:
+                continue
+
             # Class items never go in the pool. If randomize_class is on, exactly one
             # eligible class (one that exists in the chosen game version) is
             # precollected once the whole table has been scanned, below.
@@ -298,19 +306,12 @@ class WoWLevelingWorld(World):
         total_locations = len(self.multiworld.get_unfilled_locations(self.player))
 
         if len(pool) > total_locations:
-            # Trim trailing filler-classified items first (e.g. dungeons, if included) to
-            # fit -- progression/useful items are never trimmed. Built as a single reversed
-            # pass instead of repeated del(pool[index]) (each an O(n) shift) so this stays
-            # O(n) instead of O(n * excess).
-            excess = len(pool) - total_locations
-            trimmed: list[WoWLevelingItem] = []
-            for item in reversed(pool):
-                if excess > 0 and item.classification == ItemClassification.filler:
-                    excess -= 1
-                    continue
-                trimmed.append(item)
-            trimmed.reverse()
-            pool = trimmed
+            # Leave out random dungeons first (the only filler in the pool at this point), so
+            # it isn't always the same ones. Progression items are never dropped here.
+            dungeons = [item for item in pool if item.classification == ItemClassification.filler]
+            excess = min(len(pool) - total_locations, len(dungeons))
+            dropped_names = {item.name for item in self.random.sample(dungeons, excess)}
+            pool = [item for item in pool if item.name not in dropped_names]
 
         # Low max levels have few "Level NN" locations, so the progression items can
         # still overflow them (e.g. max_level 11 with Gold Hunt: 11 locations for 10 Gold,

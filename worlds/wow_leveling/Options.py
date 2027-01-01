@@ -83,6 +83,8 @@ class GameVersion(Choice):
 
 @dataclass(frozen=True)
 class GameVersionData:
+    # Matches the "<name> Only" tags in Items.py.
+    name: str
     # The game's own level cap. max_level is lowered to this.
     level_cap: int
     # Which state of the old world it has: Cataclysm reshaped the original zones, and Forever
@@ -97,12 +99,12 @@ class GameVersionData:
 _EXPANSIONS = ["Vanilla", "The Burning Crusade", "Wrath of the Lich King", "Cataclysm", "Mists of Pandaria"]
 
 GAME_VERSIONS: dict[int, GameVersionData] = {
-    GameVersion.option_vanilla: GameVersionData(60, "Pre-Cataclysm", frozenset(_EXPANSIONS[:1]), False),
-    GameVersion.option_the_burning_crusade: GameVersionData(70, "Pre-Cataclysm", frozenset(_EXPANSIONS[:2]), False),
-    GameVersion.option_wrath_of_the_lich_king: GameVersionData(80, "Pre-Cataclysm", frozenset(_EXPANSIONS[:3])),
-    GameVersion.option_cataclysm: GameVersionData(85, "Post-Cataclysm", frozenset(_EXPANSIONS[:4])),
-    GameVersion.option_mists_of_pandaria: GameVersionData(90, "Post-Cataclysm", frozenset(_EXPANSIONS)),
-    GameVersion.option_forever: GameVersionData(60, "Forever", frozenset(_EXPANSIONS[:1])),
+    GameVersion.option_vanilla: GameVersionData("Vanilla", 60, "Pre-Cataclysm", frozenset(_EXPANSIONS[:1]), False),
+    GameVersion.option_the_burning_crusade: GameVersionData("The Burning Crusade", 70, "Pre-Cataclysm", frozenset(_EXPANSIONS[:2]), False),
+    GameVersion.option_wrath_of_the_lich_king: GameVersionData("Wrath of the Lich King", 80, "Pre-Cataclysm", frozenset(_EXPANSIONS[:3])),
+    GameVersion.option_cataclysm: GameVersionData("Cataclysm", 85, "Post-Cataclysm", frozenset(_EXPANSIONS[:4])),
+    GameVersion.option_mists_of_pandaria: GameVersionData("Mists of Pandaria", 90, "Post-Cataclysm", frozenset(_EXPANSIONS)),
+    GameVersion.option_forever: GameVersionData("Forever", 60, "Forever", frozenset(_EXPANSIONS[:1])),
 }
 ALL_EXPANSIONS = frozenset(_EXPANSIONS)
 
